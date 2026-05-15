@@ -17,7 +17,11 @@ export const metadata: Metadata = {
   description:
     "StallHub connects apartments & villas communities in Bangalore with verified food stalls, home bakers, boutiques, and vendors for festivals and events.",
   icons: {
-    icon: "/icon.svg",
+    icon: [
+      { url: "/favicon.ico", sizes: "32x32", type: "image/x-icon" },
+      { url: "/icon.svg", type: "image/svg+xml" },
+    ],
+    apple: "/apple-icon.png",
   },
   keywords: [
     "apartment events bangalore",
