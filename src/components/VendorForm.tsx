@@ -1,7 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useCallback } from "react";
 import AnimateIn from "./AnimateIn";
+import Autocomplete from "./Autocomplete";
+import BANGALORE_AREAS from "@/lib/bangalore-areas";
+import { searchPlaces } from "@/lib/photon-search";
 
 interface FormErrors {
   name?: string;
@@ -28,6 +31,12 @@ export default function VendorForm() {
   const [submitting, setSubmitting] = useState(false);
   const [errors, setErrors] = useState<FormErrors>({});
   const [touched, setTouched] = useState<Record<string, boolean>>({});
+  const [areaValue, setAreaValue] = useState("");
+
+  const fetchAreaSuggestions = useCallback(
+    (query: string) => searchPlaces(query),
+    []
+  );
 
   function markTouched(field: string) {
     setTouched((t) => ({ ...t, [field]: true }));
@@ -241,12 +250,19 @@ export default function VendorForm() {
                 <label className="block text-sm font-medium text-zinc-300 mb-1.5">
                   Your Area in Bangalore <span className="text-orange-400">*</span>
                 </label>
-                <input
+                <Autocomplete
                   name="area"
-                  className={`w-full px-4 py-3 rounded-xl bg-white/5 border ${errors.area && touched.area ? "border-red-500/60" : "border-white/10"} focus:ring-2 focus:ring-orange-500 focus:border-orange-500 outline-none transition-all text-white placeholder-zinc-600`}
                   placeholder="e.g., Koramangala"
+                  value={areaValue}
+                  onChange={(v) => {
+                    setAreaValue(v);
+                    if (errors.area) setErrors((e) => ({ ...e, area: undefined }));
+                  }}
                   onFocus={() => markTouched("area")}
-                  onChange={() => errors.area && setErrors((e) => ({ ...e, area: undefined }))}
+                  suggestions={BANGALORE_AREAS}
+                  fetchSuggestions={fetchAreaSuggestions}
+                  error={!!(errors.area && touched.area)}
+                  accentColor="orange"
                 />
                 {errors.area && touched.area && <p className="text-xs text-red-400 mt-1">{errors.area}</p>}
               </div>

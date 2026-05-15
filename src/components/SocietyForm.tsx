@@ -1,7 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useCallback } from "react";
 import AnimateIn from "./AnimateIn";
+import Autocomplete from "./Autocomplete";
+import BANGALORE_AREAS from "@/lib/bangalore-areas";
+import { searchPlaces } from "@/lib/photon-search";
 
 interface FormErrors {
   name?: string;
@@ -28,6 +31,13 @@ export default function SocietyForm() {
   const [submitting, setSubmitting] = useState(false);
   const [errors, setErrors] = useState<FormErrors>({});
   const [touched, setTouched] = useState<Record<string, boolean>>({});
+  const [apartmentValue, setApartmentValue] = useState("");
+  const [areaValue, setAreaValue] = useState("");
+
+  const fetchPlaceSuggestions = useCallback(
+    (query: string) => searchPlaces(query),
+    []
+  );
 
   function markTouched(field: string) {
     setTouched((t) => ({ ...t, [field]: true }));
@@ -208,12 +218,19 @@ export default function SocietyForm() {
                 <label className="block text-sm font-medium text-zinc-300 mb-1.5">
                   Apartment / Villa / Community Name <span className="text-green-400">*</span>
                 </label>
-                <input
+                <Autocomplete
                   name="apartmentName"
-                  className={`w-full px-4 py-3 rounded-xl bg-white/5 border ${errors.apartmentName && touched.apartmentName ? "border-red-500/60" : "border-white/10"} focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none transition-all text-white placeholder-zinc-600`}
                   placeholder="e.g., Prestige Lakeside, Palm Meadows"
+                  value={apartmentValue}
+                  onChange={(v) => {
+                    setApartmentValue(v);
+                    if (errors.apartmentName) setErrors((e) => ({ ...e, apartmentName: undefined }));
+                  }}
                   onFocus={() => markTouched("apartmentName")}
-                  onChange={() => errors.apartmentName && setErrors((e) => ({ ...e, apartmentName: undefined }))}
+                  suggestions={[]}
+                  fetchSuggestions={fetchPlaceSuggestions}
+                  error={!!(errors.apartmentName && touched.apartmentName)}
+                  accentColor="green"
                 />
                 {errors.apartmentName && touched.apartmentName && <p className="text-xs text-red-400 mt-1">{errors.apartmentName}</p>}
               </div>
@@ -221,12 +238,19 @@ export default function SocietyForm() {
                 <label className="block text-sm font-medium text-zinc-300 mb-1.5">
                   Area in Bangalore <span className="text-green-400">*</span>
                 </label>
-                <input
+                <Autocomplete
                   name="area"
-                  className={`w-full px-4 py-3 rounded-xl bg-white/5 border ${errors.area && touched.area ? "border-red-500/60" : "border-white/10"} focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none transition-all text-white placeholder-zinc-600`}
                   placeholder="e.g., Whitefield"
+                  value={areaValue}
+                  onChange={(v) => {
+                    setAreaValue(v);
+                    if (errors.area) setErrors((e) => ({ ...e, area: undefined }));
+                  }}
                   onFocus={() => markTouched("area")}
-                  onChange={() => errors.area && setErrors((e) => ({ ...e, area: undefined }))}
+                  suggestions={BANGALORE_AREAS}
+                  fetchSuggestions={fetchPlaceSuggestions}
+                  error={!!(errors.area && touched.area)}
+                  accentColor="green"
                 />
                 {errors.area && touched.area && <p className="text-xs text-red-400 mt-1">{errors.area}</p>}
               </div>
