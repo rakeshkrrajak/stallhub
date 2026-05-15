@@ -9,6 +9,8 @@ const categories = [
   { emoji: "🛍️", name: "Fashion & Boutiques", desc: "Clothing, accessories, jewelry", gradient: "from-purple-500/10 to-violet-500/10", border: "hover:border-purple-500/30" },
   { emoji: "🎨", name: "Handicrafts", desc: "Handmade art, decor, gifts", gradient: "from-blue-500/10 to-cyan-500/10", border: "hover:border-blue-500/30" },
   { emoji: "🎈", name: "Kids Activities", desc: "Games, art workshops, rides", gradient: "from-green-500/10 to-teal-500/10", border: "hover:border-green-500/30" },
+  { emoji: "🎂", name: "Birthday & Party", desc: "Face painters, balloon artists, magic shows, bouncy castles", gradient: "from-fuchsia-500/10 to-pink-500/10", border: "hover:border-fuchsia-500/30" },
+  { emoji: "🎭", name: "Entertainment", desc: "DJs, emcees, live music, photo booths", gradient: "from-indigo-500/10 to-violet-500/10", border: "hover:border-indigo-500/30" },
 ];
 
 export default function VendorCategories() {
@@ -26,12 +28,12 @@ export default function VendorCategories() {
               Vendor <span className="text-gradient-orange">Categories</span>
             </h2>
             <p className="mt-4 text-lg text-zinc-500 max-w-xl mx-auto">
-              We connect apartment events with these types of vendors.
+              We connect apartment & villa events with these types of vendors.
             </p>
           </div>
         </AnimateIn>
 
-        <div className="grid grid-cols-2 md:grid-cols-3 gap-4 sm:gap-6">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6">
           {categories.map((cat, i) => (
             <AnimateIn key={cat.name} delay={i * 80}>
               <div

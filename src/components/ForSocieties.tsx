@@ -9,7 +9,7 @@ const benefits = [
   "No more searching in WhatsApp groups",
   "Quality-checked food stalls and businesses",
   "Dedicated support for your event planning",
-  "Completely free for apartment societies",
+  "Completely free for apartments & villas",
 ];
 
 const eventTypes = [
@@ -17,8 +17,10 @@ const eventTypes = [
   { name: "Food Festival", emoji: "🍕" },
   { name: "Flea Market", emoji: "🛍️" },
   { name: "Kids Carnival", emoji: "🎠" },
+  { name: "Birthday Party", emoji: "🎂" },
   { name: "Independence Day", emoji: "🇮🇳" },
   { name: "New Year Event", emoji: "🎉" },
+  { name: "Holi Celebration", emoji: "🎨" },
 ];
 
 export default function ForSocieties() {
@@ -32,7 +34,7 @@ export default function ForSocieties() {
             <div>
               <div className="inline-flex items-center gap-2 glass-strong px-4 py-1.5 rounded-full text-sm font-medium mb-6 text-green-300">
                 <span className="w-2 h-2 bg-green-400 rounded-full animate-pulse" />
-                For Apartment Societies
+                For Apartments & Villas
               </div>
               <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-white leading-tight">
                 Planning a Community Event?
@@ -40,8 +42,9 @@ export default function ForSocieties() {
                 <span className="text-gradient-green">We Handle the Vendors.</span>
               </h2>
               <p className="mt-6 text-lg text-zinc-400 leading-relaxed">
-                Whether it&apos;s a Diwali mela, food festival, flea market, or
-                kids carnival — we bring verified vendors right to your apartment.
+                Whether it&apos;s a Diwali mela, food festival, birthday party,
+                or kids carnival — we bring verified vendors right to your
+                apartment or villa community.
               </p>
               <ul className="mt-8 space-y-4">
                 {benefits.map((b, i) => (

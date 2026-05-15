@@ -3,33 +3,83 @@
 import { useState } from "react";
 import AnimateIn from "./AnimateIn";
 
+interface FormErrors {
+  name?: string;
+  phone?: string;
+  apartmentName?: string;
+  area?: string;
+  eventType?: string;
+}
+
+function validatePhone(phone: string): boolean {
+  const cleaned = phone.replace(/[\s\-+]/g, "");
+  const match = cleaned.match(/^(?:91)?([6-9]\d{9})$/);
+  return !!match;
+}
+
+function normalizePhone(phone: string): string {
+  const cleaned = phone.replace(/[\s\-+]/g, "");
+  const match = cleaned.match(/^(?:91)?([6-9]\d{9})$/);
+  return match ? `+91${match[1]}` : phone;
+}
+
 export default function SocietyForm() {
   const [submitted, setSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [errors, setErrors] = useState<FormErrors>({});
+  const [touched, setTouched] = useState<Record<string, boolean>>({});
+
+  function markTouched(field: string) {
+    setTouched((t) => ({ ...t, [field]: true }));
+  }
+
+  function validate(data: FormData): FormErrors {
+    const errs: FormErrors = {};
+    const name = (data.get("name") as string || "").trim();
+    const phone = (data.get("phone") as string || "").trim();
+    const apartmentName = (data.get("apartmentName") as string || "").trim();
+    const area = (data.get("area") as string || "").trim();
+    const eventType = (data.get("eventType") as string || "").trim();
+
+    if (!name || name.length < 2) errs.name = "Please enter your name";
+    if (!phone) {
+      errs.phone = "Phone number is required";
+    } else if (!validatePhone(phone)) {
+      errs.phone = "Enter a valid 10-digit Indian mobile number";
+    }
+    if (!apartmentName || apartmentName.length < 2) errs.apartmentName = "Please enter your apartment/villa/community name";
+    if (!area || area.length < 2) errs.area = "Please enter your area in Bangalore";
+    if (!eventType) errs.eventType = "Please select the type of event";
+    return errs;
+  }
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    setSubmitting(true);
-
     const form = e.currentTarget;
     const data = new FormData(form);
 
+    const errs = validate(data);
+    setErrors(errs);
+    setTouched({ name: true, phone: true, apartmentName: true, area: true, eventType: true });
+    if (Object.keys(errs).length > 0) return;
+
+    setSubmitting(true);
     try {
       const res = await fetch("/api/leads", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           type: "society",
-          name: data.get("name"),
-          phone: data.get("phone"),
-          apartmentName: data.get("apartmentName"),
-          area: data.get("area"),
+          name: (data.get("name") as string).trim(),
+          phone: normalizePhone((data.get("phone") as string).trim()),
+          apartmentName: (data.get("apartmentName") as string).trim(),
+          area: (data.get("area") as string).trim(),
           eventType: data.get("eventType"),
           eventDate: data.get("eventDate"),
           stallCount: data.get("stallCount"),
           footfall: data.get("footfall"),
           budget: data.get("budget"),
-          currentMethod: data.get("currentMethod"),
+          currentMethod: (data.get("currentMethod") as string || "").trim(),
           source: "website",
         }),
       });
@@ -80,7 +130,7 @@ export default function SocietyForm() {
           <div className="text-center mb-10">
             <div className="inline-flex items-center gap-2 glass-strong px-4 py-1.5 rounded-full text-sm font-medium mb-6 text-green-300">
               <span className="w-2 h-2 bg-green-400 rounded-full animate-pulse" />
-              For Apartment Societies
+              For Apartments & Villas
             </div>
             <h2 className="text-3xl sm:text-4xl font-bold text-white">
               Register Your <span className="text-gradient-green">Event</span>
@@ -99,7 +149,7 @@ export default function SocietyForm() {
             <div>
               <p className="text-sm text-zinc-300 font-medium">What you need to register:</p>
               <p className="text-xs text-zinc-500 mt-1">
-                Your name, apartment name, area, and event type. Optional: date, stall count, budget. Takes 2 minutes!
+                Your name, apartment/villa name, area, and event type. Optional: date, stall count, budget. Takes 2 minutes!
               </p>
             </div>
           </div>
@@ -108,6 +158,7 @@ export default function SocietyForm() {
         <AnimateIn delay={200}>
           <form
             onSubmit={handleSubmit}
+            noValidate
             className="glass rounded-3xl p-6 sm:p-10 border border-green-500/10 space-y-6"
           >
             <div className="flex items-center gap-2 text-green-400 text-sm font-medium mb-2">
@@ -120,10 +171,12 @@ export default function SocietyForm() {
                 </label>
                 <input
                   name="name"
-                  required
-                  className="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/10 focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none transition-all text-white placeholder-zinc-600"
+                  className={`w-full px-4 py-3 rounded-xl bg-white/5 border ${errors.name && touched.name ? "border-red-500/60" : "border-white/10"} focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none transition-all text-white placeholder-zinc-600`}
                   placeholder="Your name"
+                  onFocus={() => markTouched("name")}
+                  onChange={() => errors.name && setErrors((e) => ({ ...e, name: undefined }))}
                 />
+                {errors.name && touched.name && <p className="text-xs text-red-400 mt-1">{errors.name}</p>}
               </div>
               <div>
                 <label className="block text-sm font-medium text-zinc-300 mb-1.5">
@@ -132,30 +185,37 @@ export default function SocietyForm() {
                 <input
                   name="phone"
                   type="tel"
-                  required
-                  className="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/10 focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none transition-all text-white placeholder-zinc-600"
+                  className={`w-full px-4 py-3 rounded-xl bg-white/5 border ${errors.phone && touched.phone ? "border-red-500/60" : "border-white/10"} focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none transition-all text-white placeholder-zinc-600`}
                   placeholder="+91 98765 43210"
+                  onFocus={() => markTouched("phone")}
+                  onChange={() => errors.phone && setErrors((e) => ({ ...e, phone: undefined }))}
                 />
-                <p className="text-xs text-zinc-600 mt-1">We&apos;ll contact you on WhatsApp</p>
+                {errors.phone && touched.phone ? (
+                  <p className="text-xs text-red-400 mt-1">{errors.phone}</p>
+                ) : (
+                  <p className="text-xs text-zinc-600 mt-1">We&apos;ll contact you on WhatsApp</p>
+                )}
               </div>
             </div>
 
             <div className="h-px bg-white/5 my-2" />
 
             <div className="flex items-center gap-2 text-green-400 text-sm font-medium mb-2">
-              <span>🏠</span> Apartment Details
+              <span>🏠</span> Apartment & Villa Details
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
               <div>
                 <label className="block text-sm font-medium text-zinc-300 mb-1.5">
-                  Apartment / Society Name <span className="text-green-400">*</span>
+                  Apartment / Villa / Community Name <span className="text-green-400">*</span>
                 </label>
                 <input
                   name="apartmentName"
-                  required
-                  className="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/10 focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none transition-all text-white placeholder-zinc-600"
-                  placeholder="e.g., Prestige Lakeside"
+                  className={`w-full px-4 py-3 rounded-xl bg-white/5 border ${errors.apartmentName && touched.apartmentName ? "border-red-500/60" : "border-white/10"} focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none transition-all text-white placeholder-zinc-600`}
+                  placeholder="e.g., Prestige Lakeside, Palm Meadows"
+                  onFocus={() => markTouched("apartmentName")}
+                  onChange={() => errors.apartmentName && setErrors((e) => ({ ...e, apartmentName: undefined }))}
                 />
+                {errors.apartmentName && touched.apartmentName && <p className="text-xs text-red-400 mt-1">{errors.apartmentName}</p>}
               </div>
               <div>
                 <label className="block text-sm font-medium text-zinc-300 mb-1.5">
@@ -163,10 +223,12 @@ export default function SocietyForm() {
                 </label>
                 <input
                   name="area"
-                  required
-                  className="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/10 focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none transition-all text-white placeholder-zinc-600"
+                  className={`w-full px-4 py-3 rounded-xl bg-white/5 border ${errors.area && touched.area ? "border-red-500/60" : "border-white/10"} focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none transition-all text-white placeholder-zinc-600`}
                   placeholder="e.g., Whitefield"
+                  onFocus={() => markTouched("area")}
+                  onChange={() => errors.area && setErrors((e) => ({ ...e, area: undefined }))}
                 />
+                {errors.area && touched.area && <p className="text-xs text-red-400 mt-1">{errors.area}</p>}
               </div>
             </div>
 
@@ -182,18 +244,22 @@ export default function SocietyForm() {
                 </label>
                 <select
                   name="eventType"
-                  required
-                  className="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/10 focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none transition-all text-white"
+                  className={`w-full px-4 py-3 rounded-xl bg-white/5 border ${errors.eventType && touched.eventType ? "border-red-500/60" : "border-white/10"} focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none transition-all text-white`}
+                  onFocus={() => markTouched("eventType")}
+                  onChange={() => errors.eventType && setErrors((e) => ({ ...e, eventType: undefined }))}
                 >
                   <option value="" className="bg-zinc-900">Select event type</option>
                   <option value="diwali_mela" className="bg-zinc-900">🪔 Diwali Mela</option>
                   <option value="food_festival" className="bg-zinc-900">🍕 Food Festival</option>
                   <option value="flea_market" className="bg-zinc-900">🛍️ Flea Market</option>
                   <option value="kids_carnival" className="bg-zinc-900">🎠 Kids Carnival</option>
+                  <option value="birthday_party" className="bg-zinc-900">🎂 Birthday Party</option>
                   <option value="independence_day" className="bg-zinc-900">🇮🇳 Independence Day Event</option>
                   <option value="christmas_newyear" className="bg-zinc-900">🎉 Christmas / New Year</option>
+                  <option value="holi" className="bg-zinc-900">🎨 Holi Celebration</option>
                   <option value="other" className="bg-zinc-900">📅 Other</option>
                 </select>
+                {errors.eventType && touched.eventType && <p className="text-xs text-red-400 mt-1">{errors.eventType}</p>}
               </div>
               <div>
                 <label className="block text-sm font-medium text-zinc-300 mb-1.5">
@@ -222,6 +288,7 @@ export default function SocietyForm() {
                   className="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/10 focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none transition-all text-white"
                 >
                   <option value="" className="bg-zinc-900">Select</option>
+                  <option value="1-5" className="bg-zinc-900">1–5 (small event / birthday)</option>
                   <option value="5-10" className="bg-zinc-900">5–10</option>
                   <option value="10-20" className="bg-zinc-900">10–20</option>
                   <option value="20-50" className="bg-zinc-900">20–50</option>
@@ -237,7 +304,8 @@ export default function SocietyForm() {
                   className="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/10 focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none transition-all text-white"
                 >
                   <option value="" className="bg-zinc-900">Select</option>
-                  <option value="below_200" className="bg-zinc-900">Less than 200</option>
+                  <option value="below_50" className="bg-zinc-900">Less than 50 (birthday / small)</option>
+                  <option value="50-200" className="bg-zinc-900">50–200</option>
                   <option value="200-500" className="bg-zinc-900">200–500</option>
                   <option value="500-1000" className="bg-zinc-900">500–1000</option>
                   <option value="above_1000" className="bg-zinc-900">1000+</option>

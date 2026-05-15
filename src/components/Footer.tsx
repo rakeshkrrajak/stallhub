@@ -1,3 +1,5 @@
+import Logo from "./Logo";
+
 export default function Footer() {
   return (
     <footer className="relative border-t border-white/5">
@@ -6,15 +8,15 @@ export default function Footer() {
       <div className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-10">
           <div>
-            <div className="flex items-center gap-2 mb-4">
-              <span className="text-2xl">🎪</span>
+            <div className="flex items-center gap-2.5 mb-4">
+              <Logo size={30} />
               <span className="text-xl font-bold text-white">
                 Stall<span className="text-gradient-orange">Hub</span>
               </span>
             </div>
             <p className="text-zinc-500 text-sm leading-relaxed">
-              Connecting apartment communities with the best vendors for
-              festivals and events in Bangalore.
+              Connecting apartments & villas communities with the best
+              vendors for festivals and events in Bangalore.
             </p>
           </div>
 
