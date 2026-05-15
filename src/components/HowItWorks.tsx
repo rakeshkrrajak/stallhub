@@ -8,7 +8,7 @@ const steps = [
     icon: ClipboardList,
     title: "Register",
     description:
-      "Vendors sign up with their business details. Apartment societies register their upcoming events.",
+      "Vendors sign up with their business details. Apartments & villas register their upcoming events.",
     gradient: "from-orange-500/20 to-amber-500/20",
     iconColor: "text-orange-400",
     borderColor: "border-orange-500/20",
@@ -19,7 +19,7 @@ const steps = [
     icon: Users,
     title: "We Match",
     description:
-      "We curate the best vendors for each event based on category, area, and society preferences.",
+      "We curate the best vendors for each event based on category, area, and your preferences.",
     gradient: "from-green-500/20 to-cyan-500/20",
     iconColor: "text-green-400",
     borderColor: "border-green-500/20",
@@ -30,7 +30,7 @@ const steps = [
     icon: PartyPopper,
     title: "Event Happens",
     description:
-      "Vendors set up at the apartment event. Residents enjoy. Everyone wins.",
+      "Vendors set up at your apartment or villa event. Residents enjoy. Everyone wins.",
     gradient: "from-purple-500/20 to-blue-500/20",
     iconColor: "text-purple-400",
     borderColor: "border-purple-500/20",

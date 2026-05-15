@@ -38,7 +38,7 @@ export default function Hero() {
 
           <AnimateIn delay={100}>
             <h1 className="text-5xl sm:text-6xl lg:text-7xl font-bold leading-[1.1] tracking-tight">
-              <span className="text-white">Apartment Events</span>
+              <span className="text-white">Community Events</span>
               <br />
               <span className="text-gradient-orange">Meet the Best Vendors</span>
             </h1>
@@ -46,8 +46,8 @@ export default function Hero() {
 
           <AnimateIn delay={200}>
             <p className="mt-8 text-lg sm:text-xl text-zinc-400 max-w-2xl mx-auto leading-relaxed">
-              StallHub connects apartment societies with verified food stalls, home
-              bakers, boutiques & vendors for community festivals and events.
+              StallHub connects apartments &amp; villas communities with verified
+              food stalls, home bakers, boutiques &amp; vendors for festivals and events.
             </p>
           </AnimateIn>
 
@@ -63,7 +63,7 @@ export default function Hero() {
                 href="#society-form"
                 className="w-full sm:w-auto glass-strong hover:bg-white/10 text-white px-10 py-4 rounded-full text-base font-semibold transition-all duration-300 hover:scale-105 hover:shadow-xl hover:shadow-purple-500/10"
               >
-                🏠 I&apos;m an Apartment Society
+                🏠 Apartments &amp; Villas
               </a>
             </div>
           </AnimateIn>

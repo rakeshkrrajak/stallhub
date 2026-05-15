@@ -13,22 +13,25 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "StallHub — Connect Apartment Events with Vendors in Bangalore",
+  title: "StallHub — Connect Apartments & Villas with Vendors in Bangalore",
   description:
-    "StallHub connects apartment societies in Bangalore with verified food stalls, home bakers, boutiques, and vendors for community festivals and events.",
+    "StallHub connects apartments & villas communities in Bangalore with verified food stalls, home bakers, boutiques, and vendors for festivals and events.",
+  icons: {
+    icon: "/icon.svg",
+  },
   keywords: [
-    "apartment events",
+    "apartment events bangalore",
     "bangalore vendors",
     "food stalls",
     "community festivals",
     "diwali mela",
-    "apartment mela",
+    "villa events bangalore",
     "food festival bangalore",
   ],
   openGraph: {
-    title: "StallHub — Apartment Events Meet the Best Vendors",
+    title: "StallHub — Apartments & Villas Meet the Best Vendors",
     description:
-      "Find verified food stalls, home bakers & vendors for your apartment festival. Or grow your business by joining Bangalore's top community events.",
+      "Find verified food stalls, home bakers & vendors for your apartment or villa event. Apartments & villas communities in Bangalore.",
     type: "website",
   },
 };

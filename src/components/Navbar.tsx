@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { Menu, X } from "lucide-react";
+import Logo from "./Logo";
 
 export default function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -24,10 +25,8 @@ export default function Navbar() {
     >
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
-          <Link href="/" className="flex items-center gap-2 group">
-            <span className="text-2xl group-hover:scale-110 transition-transform duration-300">
-              🎪
-            </span>
+          <Link href="/" className="flex items-center gap-2.5 group">
+            <Logo size={32} className="group-hover:scale-110 transition-transform duration-300" />
             <span className="text-xl font-bold text-white">
               Stall<span className="text-gradient-orange">Hub</span>
             </span>
@@ -50,7 +49,7 @@ export default function Navbar() {
               href="#societies"
               className="text-sm font-medium text-zinc-400 hover:text-orange-400 transition-colors duration-300"
             >
-              For Societies
+              For Apartments & Villas
             </a>
             <a
               href="#vendor-form"
@@ -96,7 +95,7 @@ export default function Navbar() {
               className="block text-sm font-medium text-zinc-300 hover:text-orange-400 transition-colors"
               onClick={() => setMobileOpen(false)}
             >
-              For Societies
+              For Apartments & Villas
             </a>
             <a
               href="#vendor-form"

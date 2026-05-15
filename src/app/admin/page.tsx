@@ -11,6 +11,7 @@ import {
   RefreshCw,
 } from "lucide-react";
 import Link from "next/link";
+import Logo from "@/components/Logo";
 
 const STATUS_COLORS: Record<string, string> = {
   new: "bg-blue-500/20 text-blue-300 border border-blue-500/20",
@@ -81,8 +82,8 @@ export default function AdminDashboard() {
       <header className="glass-strong border-b border-white/5 px-6 py-4">
         <div className="max-w-7xl mx-auto flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <Link href="/" className="flex items-center gap-2 group">
-              <span className="text-2xl">🎪</span>
+            <Link href="/" className="flex items-center gap-2.5 group">
+              <Logo size={28} />
               <h1 className="text-xl font-bold text-white">
                 Stall<span className="text-gradient-orange">Hub</span>{" "}
                 <span className="text-zinc-500 font-normal">Dashboard</span>
@@ -116,7 +117,7 @@ export default function AdminDashboard() {
             iconColor="text-orange-400"
           />
           <StatCard
-            label="Societies"
+            label="Apartments & Villas"
             value={societyCount}
             icon={<Building2 className="w-5 h-5" />}
             gradient="from-green-500/20 to-emerald-500/20"
@@ -146,7 +147,7 @@ export default function AdminDashboard() {
                 ? "All Leads"
                 : f === "vendor"
                   ? "Vendors"
-                  : "Societies"}
+                  : "Apartments & Villas"}
             </button>
           ))}
           <span className="text-sm text-zinc-600 ml-2">
@@ -237,7 +238,7 @@ function LeadCard({
                   : "bg-green-500/20 text-green-300 border border-green-500/20"
               }`}
             >
-              {lead.type === "vendor" ? "🍔 Vendor" : "🏠 Society"}
+              {lead.type === "vendor" ? "🍔 Vendor" : "🏠 Apartment/Villa"}
             </span>
             <span
               className={`inline-flex px-2.5 py-0.5 rounded-full text-xs font-medium ${
