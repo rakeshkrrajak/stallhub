@@ -10,13 +10,14 @@ import {
   Clock,
   RefreshCw,
 } from "lucide-react";
+import Link from "next/link";
 
 const STATUS_COLORS: Record<string, string> = {
-  new: "bg-blue-100 text-blue-700",
-  contacted: "bg-amber-100 text-amber-700",
-  interested: "bg-green-100 text-green-700",
-  not_interested: "bg-zinc-100 text-zinc-500",
-  converted: "bg-purple-100 text-purple-700",
+  new: "bg-blue-500/20 text-blue-300 border border-blue-500/20",
+  contacted: "bg-amber-500/20 text-amber-300 border border-amber-500/20",
+  interested: "bg-green-500/20 text-green-300 border border-green-500/20",
+  not_interested: "bg-zinc-500/20 text-zinc-400 border border-zinc-500/20",
+  converted: "bg-purple-500/20 text-purple-300 border border-purple-500/20",
 };
 
 const STATUS_OPTIONS: Lead["status"][] = [
@@ -76,19 +77,21 @@ export default function AdminDashboard() {
   const interestedCount = leads.filter((l) => l.status === "interested").length;
 
   return (
-    <div className="min-h-screen bg-zinc-50">
-      <header className="bg-white border-b border-zinc-200 px-6 py-4">
+    <div className="min-h-screen bg-[#0a0a0f]">
+      <header className="glass-strong border-b border-white/5 px-6 py-4">
         <div className="max-w-7xl mx-auto flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <span className="text-2xl">🎪</span>
-            <h1 className="text-xl font-bold text-zinc-900">
-              Stall<span className="text-orange-500">Hub</span>{" "}
-              <span className="text-zinc-400 font-normal">Dashboard</span>
-            </h1>
+            <Link href="/" className="flex items-center gap-2 group">
+              <span className="text-2xl">🎪</span>
+              <h1 className="text-xl font-bold text-white">
+                Stall<span className="text-gradient-orange">Hub</span>{" "}
+                <span className="text-zinc-500 font-normal">Dashboard</span>
+              </h1>
+            </Link>
           </div>
           <button
             onClick={fetchLeads}
-            className="flex items-center gap-2 px-4 py-2 text-sm bg-zinc-100 hover:bg-zinc-200 rounded-lg transition-colors text-zinc-700"
+            className="flex items-center gap-2 px-4 py-2 text-sm glass-strong hover:bg-white/10 rounded-lg transition-colors text-zinc-300"
           >
             <RefreshCw className="w-4 h-4" />
             Refresh
@@ -102,25 +105,29 @@ export default function AdminDashboard() {
             label="Total Leads"
             value={leads.length}
             icon={<Users className="w-5 h-5" />}
-            color="bg-blue-50 text-blue-600"
+            gradient="from-blue-500/20 to-cyan-500/20"
+            iconColor="text-blue-400"
           />
           <StatCard
             label="Vendors"
             value={vendorCount}
             icon={<span className="text-lg">🍔</span>}
-            color="bg-orange-50 text-orange-600"
+            gradient="from-orange-500/20 to-amber-500/20"
+            iconColor="text-orange-400"
           />
           <StatCard
             label="Societies"
             value={societyCount}
             icon={<Building2 className="w-5 h-5" />}
-            color="bg-green-50 text-green-600"
+            gradient="from-green-500/20 to-emerald-500/20"
+            iconColor="text-green-400"
           />
           <StatCard
             label="New / Interested"
             value={`${newCount} / ${interestedCount}`}
             icon={<Clock className="w-5 h-5" />}
-            color="bg-purple-50 text-purple-600"
+            gradient="from-purple-500/20 to-violet-500/20"
+            iconColor="text-purple-400"
           />
         </div>
 
@@ -129,10 +136,10 @@ export default function AdminDashboard() {
             <button
               key={f}
               onClick={() => setFilter(f)}
-              className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
+              className={`px-4 py-2 rounded-lg text-sm font-medium transition-all duration-300 ${
                 filter === f
-                  ? "bg-zinc-900 text-white"
-                  : "bg-white text-zinc-600 hover:bg-zinc-100 border border-zinc-200"
+                  ? "bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-lg shadow-orange-500/20"
+                  : "glass text-zinc-400 hover:text-white hover:bg-white/5"
               }`}
             >
               {f === "all"
@@ -142,16 +149,19 @@ export default function AdminDashboard() {
                   : "Societies"}
             </button>
           ))}
-          <span className="text-sm text-zinc-400 ml-2">
+          <span className="text-sm text-zinc-600 ml-2">
             {filtered.length} leads
           </span>
         </div>
 
         {loading ? (
-          <div className="text-center py-20 text-zinc-400">Loading...</div>
+          <div className="text-center py-20 text-zinc-500">
+            <div className="w-8 h-8 border-2 border-orange-500/30 border-t-orange-500 rounded-full animate-spin mx-auto mb-4" />
+            Loading...
+          </div>
         ) : filtered.length === 0 ? (
           <div className="text-center py-20">
-            <div className="text-4xl mb-4">📭</div>
+            <div className="text-5xl mb-4">📭</div>
             <p className="text-zinc-500">
               No leads yet. Share your landing page to start collecting!
             </p>
@@ -182,23 +192,25 @@ function StatCard({
   label,
   value,
   icon,
-  color,
+  gradient,
+  iconColor,
 }: {
   label: string;
   value: string | number;
   icon: React.ReactNode;
-  color: string;
+  gradient: string;
+  iconColor: string;
 }) {
   return (
-    <div className="bg-white rounded-xl border border-zinc-100 p-4">
+    <div className="glass rounded-xl border border-white/5 p-4 hover:border-white/10 transition-all duration-300">
       <div className="flex items-center gap-3">
         <div
-          className={`w-10 h-10 rounded-lg flex items-center justify-center ${color}`}
+          className={`w-10 h-10 rounded-lg bg-gradient-to-br ${gradient} flex items-center justify-center ${iconColor}`}
         >
           {icon}
         </div>
         <div>
-          <p className="text-2xl font-bold text-zinc-900">{value}</p>
+          <p className="text-2xl font-bold text-white">{value}</p>
           <p className="text-xs text-zinc-500">{label}</p>
         </div>
       </div>
@@ -214,15 +226,15 @@ function LeadCard({
   onUpdateStatus: (id: string, status: Lead["status"]) => void;
 }) {
   return (
-    <div className="bg-white rounded-xl border border-zinc-100 p-5 hover:shadow-sm transition-shadow">
+    <div className="glass rounded-xl border border-white/5 p-5 hover:border-white/10 transition-all duration-300">
       <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
         <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-3 mb-2">
+          <div className="flex items-center gap-3 mb-2 flex-wrap">
             <span
               className={`inline-flex px-2.5 py-0.5 rounded-full text-xs font-medium ${
                 lead.type === "vendor"
-                  ? "bg-orange-100 text-orange-700"
-                  : "bg-green-100 text-green-700"
+                  ? "bg-orange-500/20 text-orange-300 border border-orange-500/20"
+                  : "bg-green-500/20 text-green-300 border border-green-500/20"
               }`}
             >
               {lead.type === "vendor" ? "🍔 Vendor" : "🏠 Society"}
@@ -234,7 +246,7 @@ function LeadCard({
             >
               {lead.status.replace("_", " ")}
             </span>
-            <span className="text-xs text-zinc-400">
+            <span className="text-xs text-zinc-600">
               {new Date(lead.createdAt).toLocaleDateString("en-IN", {
                 day: "numeric",
                 month: "short",
@@ -244,7 +256,7 @@ function LeadCard({
             </span>
           </div>
 
-          <h3 className="text-lg font-semibold text-zinc-900">{lead.name}</h3>
+          <h3 className="text-lg font-semibold text-white">{lead.name}</h3>
 
           <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-zinc-500">
             <span className="flex items-center gap-1">
@@ -287,10 +299,10 @@ function LeadCard({
             onChange={(e) =>
               onUpdateStatus(lead.id, e.target.value as Lead["status"])
             }
-            className="text-sm border border-zinc-200 rounded-lg px-3 py-1.5 bg-white text-zinc-700"
+            className="text-sm border border-white/10 rounded-lg px-3 py-1.5 bg-white/5 text-zinc-300 focus:ring-2 focus:ring-orange-500 outline-none"
           >
             {STATUS_OPTIONS.map((s) => (
-              <option key={s} value={s}>
+              <option key={s} value={s} className="bg-zinc-900">
                 {s.replace("_", " ")}
               </option>
             ))}
