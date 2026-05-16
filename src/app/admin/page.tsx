@@ -9,6 +9,10 @@ import {
   MapPin,
   Clock,
   RefreshCw,
+  LogOut,
+  Lock,
+  Eye,
+  EyeOff,
 } from "lucide-react";
 import Link from "next/link";
 import Logo from "@/components/Logo";
@@ -37,15 +41,122 @@ function isSocietyLead(lead: Lead): lead is SocietyLead {
   return lead.type === "society";
 }
 
+function LoginPage({
+  onLogin,
+}: {
+  onLogin: () => void;
+}) {
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setError("");
+    setLoading(true);
+    try {
+      const res = await fetch("/api/admin/auth", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ password }),
+      });
+      if (res.ok) {
+        onLogin();
+      } else {
+        setError("Invalid password");
+      }
+    } catch {
+      setError("Connection error. Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  return (
+    <div className="min-h-screen bg-[#0a0a0f] flex items-center justify-center px-4">
+      <div className="w-full max-w-sm">
+        <div className="text-center mb-8">
+          <div className="flex justify-center mb-4">
+            <Logo size={48} />
+          </div>
+          <h1 className="text-2xl font-bold text-white">
+            Stall<span className="text-gradient-orange">Hub</span>{" "}
+            <span className="text-zinc-500 font-normal">Admin</span>
+          </h1>
+          <p className="text-sm text-zinc-500 mt-2">Enter your admin password to continue</p>
+        </div>
+        <form onSubmit={handleSubmit} className="glass rounded-xl border border-white/5 p-6">
+          <div className="mb-4">
+            <label className="block text-sm font-medium text-zinc-400 mb-2">
+              <Lock className="w-3.5 h-3.5 inline mr-1.5" />
+              Password
+            </label>
+            <div className="relative">
+              <input
+                type={showPassword ? "text" : "password"}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-lg text-white placeholder-zinc-600 focus:ring-2 focus:ring-orange-500 focus:border-transparent outline-none pr-10"
+                placeholder="Enter admin password"
+                autoFocus
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword(!showPassword)}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-zinc-300"
+              >
+                {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+              </button>
+            </div>
+          </div>
+          {error && (
+            <p className="text-red-400 text-sm mb-4">{error}</p>
+          )}
+          <button
+            type="submit"
+            disabled={loading || !password}
+            className="w-full bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-400 hover:to-amber-400 text-white py-3 rounded-lg font-semibold transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            {loading ? "Verifying..." : "Login"}
+          </button>
+        </form>
+      </div>
+    </div>
+  );
+}
+
 export default function AdminDashboard() {
   const [leads, setLeads] = useState<Lead[]>([]);
   const [filter, setFilter] = useState<"all" | "vendor" | "society">("all");
   const [loading, setLoading] = useState(true);
+  const [authenticated, setAuthenticated] = useState(false);
+  const [checkingAuth, setCheckingAuth] = useState(true);
+
+  useEffect(() => {
+    async function checkAuth() {
+      try {
+        const res = await fetch("/api/admin/auth");
+        if (res.ok) {
+          setAuthenticated(true);
+        }
+      } catch {
+        // not authenticated
+      } finally {
+        setCheckingAuth(false);
+      }
+    }
+    checkAuth();
+  }, []);
 
   const fetchLeads = useCallback(async () => {
     setLoading(true);
     try {
       const res = await fetch("/api/leads");
+      if (res.status === 401) {
+        setAuthenticated(false);
+        return;
+      }
       const data = await res.json();
       setLeads(data);
     } catch {
@@ -56,8 +167,10 @@ export default function AdminDashboard() {
   }, []);
 
   useEffect(() => {
-    fetchLeads();
-  }, [fetchLeads]);
+    if (authenticated) {
+      fetchLeads();
+    }
+  }, [authenticated, fetchLeads]);
 
   async function updateStatus(id: string, status: Lead["status"]) {
     await fetch("/api/leads", {
@@ -66,6 +179,30 @@ export default function AdminDashboard() {
       body: JSON.stringify({ id, status }),
     });
     fetchLeads();
+  }
+
+  async function handleLogout() {
+    await fetch("/api/admin/auth", { method: "DELETE" });
+    setAuthenticated(false);
+    setLeads([]);
+  }
+
+  if (checkingAuth) {
+    return (
+      <div className="min-h-screen bg-[#0a0a0f] flex items-center justify-center">
+        <div className="w-8 h-8 border-2 border-orange-500/30 border-t-orange-500 rounded-full animate-spin" />
+      </div>
+    );
+  }
+
+  if (!authenticated) {
+    return (
+      <LoginPage
+        onLogin={() => {
+          setAuthenticated(true);
+        }}
+      />
+    );
   }
 
   const filtered = leads.filter((l) =>
@@ -90,13 +227,22 @@ export default function AdminDashboard() {
               </h1>
             </Link>
           </div>
-          <button
-            onClick={fetchLeads}
-            className="flex items-center gap-2 px-4 py-2 text-sm glass-strong hover:bg-white/10 rounded-lg transition-colors text-zinc-300"
-          >
-            <RefreshCw className="w-4 h-4" />
-            Refresh
-          </button>
+          <div className="flex items-center gap-3">
+            <button
+              onClick={fetchLeads}
+              className="flex items-center gap-2 px-4 py-2 text-sm glass-strong hover:bg-white/10 rounded-lg transition-colors text-zinc-300"
+            >
+              <RefreshCw className="w-4 h-4" />
+              Refresh
+            </button>
+            <button
+              onClick={handleLogout}
+              className="flex items-center gap-2 px-4 py-2 text-sm glass-strong hover:bg-red-500/10 rounded-lg transition-colors text-zinc-400 hover:text-red-400"
+            >
+              <LogOut className="w-4 h-4" />
+              Logout
+            </button>
+          </div>
         </div>
       </header>
 
@@ -219,6 +365,16 @@ function StatCard({
   );
 }
 
+function DetailRow({ label, value }: { label: string; value: string }) {
+  if (!value) return null;
+  return (
+    <div className="flex gap-2">
+      <span className="text-zinc-500 text-sm shrink-0">{label}:</span>
+      <span className="text-zinc-300 text-sm">{value}</span>
+    </div>
+  );
+}
+
 function LeadCard({
   lead,
   onUpdateStatus,
@@ -230,7 +386,7 @@ function LeadCard({
     <div className="glass rounded-xl border border-white/5 p-5 hover:border-white/10 transition-all duration-300">
       <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
         <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-3 mb-2 flex-wrap">
+          <div className="flex items-center gap-3 mb-3 flex-wrap">
             <span
               className={`inline-flex px-2.5 py-0.5 rounded-full text-xs font-medium ${
                 lead.type === "vendor"
@@ -251,50 +407,47 @@ function LeadCard({
               {new Date(lead.createdAt).toLocaleDateString("en-IN", {
                 day: "numeric",
                 month: "short",
+                year: "numeric",
                 hour: "2-digit",
                 minute: "2-digit",
               })}
             </span>
           </div>
 
-          <h3 className="text-lg font-semibold text-white">{lead.name}</h3>
+          <h3 className="text-lg font-semibold text-white mb-3">{lead.name}</h3>
 
-          <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-zinc-500">
-            <span className="flex items-center gap-1">
-              <Phone className="w-3.5 h-3.5" />
-              {lead.phone}
-            </span>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-1.5">
+            <DetailRow label="📱 Phone" value={lead.phone} />
+            <DetailRow label="📍 Area" value={lead.area} />
+
             {isVendorLead(lead) && (
               <>
-                <span className="flex items-center gap-1">
-                  <span>🏪</span>
-                  {lead.businessName}
-                </span>
-                <span className="flex items-center gap-1">
-                  <MapPin className="w-3.5 h-3.5" />
-                  {lead.area}
-                </span>
-                <span>📂 {lead.category}</span>
+                <DetailRow label="🏪 Business" value={lead.businessName} />
+                <DetailRow label="📂 Category" value={lead.category.replace(/_/g, " ")} />
+                <DetailRow label="📸 Instagram" value={lead.instagram} />
+                <DetailRow label="📅 Events/Month" value={lead.eventsPerMonth.replace(/_/g, " ")} />
+                <DetailRow label="💰 Price Range" value={lead.priceRange.replace(/_/g, " ")} />
+                <DetailRow label="⚠️ Challenge" value={lead.challenge} />
               </>
             )}
+
             {isSocietyLead(lead) && (
               <>
-                <span className="flex items-center gap-1">
-                  <Building2 className="w-3.5 h-3.5" />
-                  {lead.apartmentName}
-                </span>
-                <span className="flex items-center gap-1">
-                  <MapPin className="w-3.5 h-3.5" />
-                  {lead.area}
-                </span>
-                <span>🎪 {lead.eventType}</span>
-                {lead.eventDate && <span>📅 {lead.eventDate}</span>}
+                <DetailRow label="🏠 Apartment/Villa" value={lead.apartmentName} />
+                <DetailRow label="🎪 Event Type" value={lead.eventType.replace(/_/g, " ")} />
+                <DetailRow label="📅 Event Date" value={lead.eventDate} />
+                <DetailRow label="🏪 Stalls Needed" value={lead.stallCount} />
+                <DetailRow label="👥 Expected Footfall" value={lead.footfall} />
+                <DetailRow label="💰 Budget" value={lead.budget.replace(/_/g, " ")} />
+                <DetailRow label="📋 Current Method" value={lead.currentMethod} />
               </>
             )}
+
+            <DetailRow label="🔗 Source" value={lead.source} />
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 shrink-0">
           <select
             value={lead.status}
             onChange={(e) =>
