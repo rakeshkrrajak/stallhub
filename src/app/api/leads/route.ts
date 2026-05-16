@@ -1,6 +1,8 @@
 import { addLead, getLeads, updateLeadStatus } from "@/lib/leads-store";
 import type { VendorLead, SocietyLead } from "@/lib/leads-store";
 
+export const dynamic = "force-dynamic";
+
 export async function GET() {
   const leads = await getLeads();
   return Response.json(leads);
