@@ -1,4 +1,4 @@
-import { supabase } from "./supabase";
+import { getSupabase } from "./supabase";
 
 export interface VendorLead {
   id: string;
@@ -105,7 +105,7 @@ function rowToLead(row: LeadRow): Lead {
 }
 
 export async function getLeads(): Promise<Lead[]> {
-  const { data, error } = await supabase
+  const { data, error } = await getSupabase()
     .from("leads")
     .select("*")
     .order("created_at", { ascending: false });
@@ -144,7 +144,7 @@ export async function addLead(lead: Lead): Promise<Lead> {
     created_at: lead.createdAt,
   };
 
-  const { error } = await supabase.from("leads").insert(row);
+  const { error } = await getSupabase().from("leads").insert(row);
 
   if (error) {
     console.error("Failed to add lead:", error.message);
@@ -161,7 +161,7 @@ export async function updateLeadStatus(
   const updateData: Record<string, string> = { status };
   if (notes !== undefined) updateData.notes = notes;
 
-  const { data, error } = await supabase
+  const { data, error } = await getSupabase()
     .from("leads")
     .update(updateData)
     .eq("id", id)
