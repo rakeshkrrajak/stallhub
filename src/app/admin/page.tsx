@@ -129,6 +129,7 @@ function LoginPage({
 export default function AdminDashboard() {
   const [leads, setLeads] = useState<Lead[]>([]);
   const [filter, setFilter] = useState<"all" | "vendor" | "society">("all");
+  const [statusFilter, setStatusFilter] = useState<"all" | Lead["status"]>("all");
   const [loading, setLoading] = useState(true);
   const [authenticated, setAuthenticated] = useState(false);
   const [checkingAuth, setCheckingAuth] = useState(true);
@@ -205,9 +206,9 @@ export default function AdminDashboard() {
     );
   }
 
-  const filtered = leads.filter((l) =>
-    filter === "all" ? true : l.type === filter
-  );
+  const filtered = leads
+    .filter((l) => (filter === "all" ? true : l.type === filter))
+    .filter((l) => (statusFilter === "all" ? true : l.status === statusFilter));
 
   const vendorCount = leads.filter((l) => l.type === "vendor").length;
   const societyCount = leads.filter((l) => l.type === "society").length;
@@ -278,26 +279,50 @@ export default function AdminDashboard() {
           />
         </div>
 
-        <div className="flex items-center gap-2 mb-6">
-          {(["all", "vendor", "society"] as const).map((f) => (
-            <button
-              key={f}
-              onClick={() => setFilter(f)}
-              className={`px-4 py-2 rounded-lg text-sm font-medium transition-all duration-300 ${
-                filter === f
-                  ? "bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-lg shadow-orange-500/20"
-                  : "glass text-zinc-400 hover:text-white hover:bg-white/5"
-              }`}
-            >
-              {f === "all"
-                ? "All Leads"
-                : f === "vendor"
-                  ? "Vendors"
-                  : "Apartments & Villas"}
-            </button>
-          ))}
-          <span className="text-sm text-zinc-600 ml-2">
-            {filtered.length} leads
+        <div className="flex flex-col gap-3 mb-6">
+          <div className="flex items-center gap-2 flex-wrap">
+            <span className="text-xs text-zinc-500 font-medium uppercase tracking-wider mr-1">Type:</span>
+            {(["all", "vendor", "society"] as const).map((f) => (
+              <button
+                key={f}
+                onClick={() => setFilter(f)}
+                className={`px-4 py-2 rounded-lg text-sm font-medium transition-all duration-300 ${
+                  filter === f
+                    ? "bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-lg shadow-orange-500/20"
+                    : "glass text-zinc-400 hover:text-white hover:bg-white/5"
+                }`}
+              >
+                {f === "all"
+                  ? "All Leads"
+                  : f === "vendor"
+                    ? "Vendors"
+                    : "Apartments & Villas"}
+              </button>
+            ))}
+          </div>
+          <div className="flex items-center gap-2 flex-wrap">
+            <span className="text-xs text-zinc-500 font-medium uppercase tracking-wider mr-1">Status:</span>
+            {(["all", ...STATUS_OPTIONS] as const).map((s) => {
+              const count = s === "all" ? leads.length : leads.filter((l) => l.status === s).length;
+              return (
+                <button
+                  key={s}
+                  onClick={() => setStatusFilter(s)}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all duration-300 ${
+                    statusFilter === s
+                      ? s === "all"
+                        ? "bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-lg shadow-orange-500/20"
+                        : STATUS_COLORS[s] + " ring-1 ring-white/20"
+                      : "glass text-zinc-500 hover:text-white hover:bg-white/5"
+                  }`}
+                >
+                  {s === "all" ? "All" : s.replace("_", " ")} ({count})
+                </button>
+              );
+            })}
+          </div>
+          <span className="text-sm text-zinc-600">
+            Showing {filtered.length} of {leads.length} leads
           </span>
         </div>
 
