@@ -1,9 +1,19 @@
+import { cookies } from "next/headers";
 import { addLead, getLeads, updateLeadStatus } from "@/lib/leads-store";
 import type { VendorLead, SocietyLead } from "@/lib/leads-store";
 
 export const dynamic = "force-dynamic";
 
+async function isAuthenticated(): Promise<boolean> {
+  const cookieStore = await cookies();
+  const token = cookieStore.get("admin_token");
+  return !!token?.value;
+}
+
 export async function GET() {
+  if (!(await isAuthenticated())) {
+    return Response.json({ error: "Unauthorized" }, { status: 401 });
+  }
   const leads = await getLeads();
   return Response.json(leads);
 }
@@ -58,6 +68,10 @@ export async function POST(request: Request) {
 }
 
 export async function PATCH(request: Request) {
+  if (!(await isAuthenticated())) {
+    return Response.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
   const body = await request.json();
   const { id, status, notes } = body;
 
