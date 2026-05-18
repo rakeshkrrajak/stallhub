@@ -5,6 +5,7 @@ import AnimateIn from "./AnimateIn";
 import Autocomplete from "./Autocomplete";
 import BANGALORE_AREAS from "@/lib/bangalore-areas";
 import { searchPlaces } from "@/lib/photon-search";
+import { trackLead } from "@/lib/meta-pixel";
 
 interface FormErrors {
   name?: string;
@@ -95,6 +96,10 @@ export default function SocietyForm() {
       });
 
       if (res.ok) {
+        trackLead({
+          content_name: "Community Registration",
+          content_category: (data.get("eventType") as string) || "community",
+        });
         setSubmitted(true);
       }
     } catch {
