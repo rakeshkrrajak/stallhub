@@ -5,6 +5,7 @@ import AnimateIn from "./AnimateIn";
 import Autocomplete from "./Autocomplete";
 import BANGALORE_AREAS from "@/lib/bangalore-areas";
 import { searchPlaces } from "@/lib/photon-search";
+import { trackLead } from "@/lib/meta-pixel";
 
 interface FormErrors {
   name?: string;
@@ -93,6 +94,10 @@ export default function VendorForm() {
       });
 
       if (res.ok) {
+        trackLead({
+          content_name: "Vendor Registration",
+          content_category: (data.get("category") as string) || "vendor",
+        });
         setSubmitted(true);
       }
     } catch {
